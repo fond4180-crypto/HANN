@@ -1,113 +1,132 @@
-function switchTo(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+// === Toast ===
+function showToast(icon, text) {
+  const toast = document.getElementById("toast");
+  const toastIcon = document.getElementById("toastIcon");
+  const toastText = document.getElementById("toastText");
+
+  toastIcon.src = icon;
+  toastText.innerHTML = text.replace(/\n/g, "<br>"); // перенос строк
+
+  toast.classList.add("show");
+  setTimeout(() => { toast.classList.remove("show"); }, 3000);
 }
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>switchTo(btn.dataset.target)));
 
-const messageBox=document.getElementById('messageBox');
-const lockWrap=document.getElementById('lockWrap');
-const lockStatus=document.getElementById('lockStatus');
-const flatSelect=document.getElementById('flatSelect');
-const parkingSelect=document.getElementById('parkingSelect');
-const parkingBtn=document.getElementById('parkingBtn');
-const gateLeft=document.querySelector('.gate.left');
-const gateRight=document.querySelector('.gate.right');
-const logList=document.getElementById('logList');
-const familyList=document.getElementById('familyList');
-const settingsFamily=document.getElementById('settingsFamily');
-const settingsFaces=document.getElementById('settingsFaces');
+// === Журнал событий ===
+function addLog(message) {
+  const logList = document.getElementById("logList");
+  const item = document.createElement("li");
+  const now = new Date().toLocaleTimeString();
+  item.textContent = `[${now}] ${message}`;
+  logList.prepend(item);
+}
 
-const familyForm=document.getElementById('familyForm');
-const showFamilyFormBtn=document.getElementById('showFamilyFormBtn');
-const saveFamilyBtn=document.getElementById('saveFamilyBtn');
-const cancelFamilyBtn=document.getElementById('cancelFamilyBtn');
+// === Замок ===
+const lockWrap = document.getElementById("lockWrap");
+const lockStatus = document.getElementById("lockStatus");
+const flatSelect = document.getElementById("flatSelect");
 
-const faceForm=document.getElementById('faceForm');
-const showFaceFormBtn=document.getElementById('showFaceFormBtn');
-const saveFaceBtn=document.getElementById('saveFaceBtn');
-const cancelFaceBtn=document.getElementById('cancelFaceBtn');
-const facePhoto=document.getElementById('facePhoto');
-const facePreview=document.getElementById('facePreview');
+lockWrap.addEventListener("click", () => {
+  const choice = flatSelect.value;
+  lockWrap.classList.add("open");
+  lockStatus.textContent = `${choice} открыта`;
+  addLog(`🔓 ${choice} открыта`);
+  showToast("img/open.png", `Открыта дверь\n${choice}`);
 
-const mainFlatSelect=document.getElementById('mainFlatSelect');
-const notifToggle=document.getElementById('notifToggle');
-const callNotifToggle=document.getElementById('callNotifToggle');
-const dndToggle=document.getElementById('dndToggle');
-const logoutBtn=document.getElementById('logoutBtn');
+  setTimeout(() => {
+    lockWrap.classList.remove("open");
+    lockStatus.textContent = `${choice} закрыта`;
+    addLog(`🔒 ${choice} закрыта`);
+    showToast("img/close.png", `Закрыта дверь\n${choice}`);
+  }, 3000);
+});
 
-let idSeq=1;let editingFamily=null;let editingFace=null;
+// === Паркинг ===
+const parkingBtn = document.getElementById("parkingBtn");
+const parkingSelect = document.getElementById("parkingSelect");
+const gateBox = document.getElementById("gateBox");
 
-function showMessage(text){messageBox.textContent=text;setTimeout(()=>{messageBox.textContent=""},2000);}
-function addLog(type,text){const ts=new Date().toLocaleTimeString();const li=document.createElement('li');li.textContent=`${ts} — [${type}] ${text}`;logList.prepend(li);}
+parkingBtn.addEventListener("click", () => {
+  const choice = parkingSelect.value;
+  gateBox.classList.add("open");
+  addLog(`🅿️ ${choice} открыт`);
+  showToast("img/barrier_open.png", `${choice} открыт`);
 
-// дверь
-lockWrap.addEventListener('click',()=>{
-  const flat=flatSelect.value;
-  if(!lockWrap.classList.contains('open')){
-    lockWrap.classList.add('open');
-    lockStatus.textContent='Дверь открыта';
-    showMessage(`✅ Дверь открыта (${flat})`);
-    addLog('Доступ',`Дверь открыта (${flat})`);
-    setTimeout(()=>{
-      lockWrap.classList.remove('open');
-      lockStatus.textContent='Дверь закрыта';
-      showMessage(`🔒 Дверь закрыта (${flat})`);
-      addLog('Доступ',`Дверь закрыта (${flat})`);
-    },3000);
+  setTimeout(() => {
+    gateBox.classList.remove("open");
+    addLog(`🅿️ ${choice} закрыт`);
+    showToast("img/barrier_close.png", `${choice} закрыт`);
+  }, 3000);
+});
+
+// === Семья ===
+document.getElementById("showFamilyFormBtn").addEventListener("click", () => {
+  document.getElementById("familyForm").classList.remove("hidden");
+});
+
+document.getElementById("cancelFamilyBtn").addEventListener("click", () => {
+  document.getElementById("familyForm").classList.add("hidden");
+});
+
+document.getElementById("saveFamilyBtn").addEventListener("click", () => {
+  const name = document.getElementById("familyName").value;
+  const role = document.getElementById("familyRole").value;
+  const flat = document.getElementById("familyFlat").value;
+
+  if (name) {
+    const familyList = document.getElementById("settingsFamily");
+    const li = document.createElement("li");
+    li.textContent = `${name} (${role}, ${flat})`;
+    familyList.appendChild(li);
+
+    addLog(`👪 Добавлен ${role}: ${name} (${flat})`);
+    showToast("img/family.png", `Добавлен ${role}: ${name}`);
+
+    document.getElementById("familyForm").classList.add("hidden");
+    document.getElementById("familyName").value = "";
   }
 });
 
-// паркинг
-parkingBtn.addEventListener('click',()=>{
-  const parking=parkingSelect.value;
-  gateLeft.classList.add('open');gateRight.classList.add('open');
-  showMessage(`✅ ${parking} открыт`);
-  addLog('Паркинг',`${parking} открыт`);
-  setTimeout(()=>{gateLeft.classList.remove('open');gateRight.classList.remove('open');},3000);
+// === Лица ===
+document.getElementById("showFaceFormBtn").addEventListener("click", () => {
+  document.getElementById("faceForm").classList.remove("hidden");
 });
 
-// утилита
-function createListItem(text,type,id,img){
-  const li=document.createElement('li');li.dataset.id=id;
-  const span=document.createElement('span');span.className='item-text';span.textContent=text;li.appendChild(span);
-  if(img){const pic=document.createElement('img');pic.src=img;pic.style.width="32px";pic.style.height="32px";pic.style.borderRadius="50%";li.appendChild(pic);}
-  const actions=document.createElement('span');actions.className='log-actions';
-  const editBtn=document.createElement('button');editBtn.textContent='✏️';
-  editBtn.onclick=()=>{if(type==='family'){editingFamily=li;document.getElementById('familyName').value=text.split(' ')[1];familyForm.classList.remove('hidden');}else{editingFace=li;document.getElementById('faceName').value=text.replace(/^Лицо /,'').split(' (')[0];faceForm.classList.remove('hidden');}};
-  const delBtn=document.createElement('button');delBtn.textContent='🗑';
-  delBtn.onclick=()=>{if(confirm('Удалить запись?')){addLog(type==='family'?'Семья':'FaceID',`Удалён: ${text}`);li.remove();}};
-  actions.appendChild(editBtn);actions.appendChild(delBtn);li.appendChild(actions);return li;
-}
+document.getElementById("cancelFaceBtn").addEventListener("click", () => {
+  document.getElementById("faceForm").classList.add("hidden");
+});
 
-// семья
-showFamilyFormBtn.onclick=()=>{editingFamily=null;familyForm.classList.remove('hidden');};
-cancelFamilyBtn.onclick=()=>familyForm.classList.add('hidden');
-saveFamilyBtn.onclick=()=>{
-  const name=document.getElementById('familyName').value.trim();const role=document.getElementById('familyRole').value;const flat=document.getElementById('familyFlat').value;
-  if(!name)return;
-  const text=`${role} ${name} (${flat})`;
-  const id=`fam-${idSeq++}`;
-  const li=createListItem(text,'family',id);
-  settingsFamily.appendChild(li);familyList.prepend(li.cloneNode(true));
-  addLog('Семья',`Добавлен ${text}`);familyForm.classList.add('hidden');
-};
+document.getElementById("saveFaceBtn").addEventListener("click", () => {
+  const name = document.getElementById("faceName").value;
+  const flat = document.getElementById("faceFlat").value;
 
-// лицо
-showFaceFormBtn.onclick=()=>{editingFace=null;facePreview.classList.add('hidden');faceForm.classList.remove('hidden');};
-cancelFaceBtn.onclick=()=>faceForm.classList.add('hidden');
-facePhoto.onchange=e=>{if(e.target.files[0]){facePreview.src=URL.createObjectURL(e.target.files[0]);facePreview.classList.remove('hidden');}};
-saveFaceBtn.onclick=()=>{
-  const name=document.getElementById('faceName').value.trim();const flat=document.getElementById('faceFlat').value;
-  if(!name)return;
-  const text=`Лицо ${name} (${flat})`;const id=`face-${idSeq++}`;
-  const img=facePreview.src&&!facePreview.classList.contains('hidden')?facePreview.src:null;
-  const li=createListItem(text,'face',id,img);settingsFaces.appendChild(li);
-  addLog('FaceID',`Добавлено лицо ${name} (${flat})`);faceForm.classList.add('hidden');
-};
+  if (name) {
+    const faceList = document.getElementById("settingsFaces");
+    const li = document.createElement("li");
+    li.textContent = `${name} (${flat})`;
+    faceList.appendChild(li);
 
-// общие настройки
-mainFlatSelect.onchange=()=>{showMessage(`🏢 Основная квартира: ${mainFlatSelect.value}`)};
-notifToggle.onchange=()=>{showMessage(`🔔 Уведомления ${notifToggle.checked?'вкл':'выкл'}`)};
-callNotifToggle.onchange=()=>{showMessage(`📞 Звонки на телефон ${callNotifToggle.checked?'вкл':'выкл'}`)};
-dndToggle.onchange=()=>{showMessage(`🌙 Не беспокоить ночью ${dndToggle.checked?'вкл':'выкл'}`)};
-logoutBtn.onclick=()=>{showMessage('🚪 Вы вышли')};
+    addLog(`👤 Добавлено лицо: ${name} (${flat})`);
+    showToast("https://img.icons8.com/fluency/48/user.png", `Добавлено лицо: ${name}`);
+
+    document.getElementById("faceForm").classList.add("hidden");
+    document.getElementById("faceName").value = "";
+  }
+});
+
+// === Выход ===
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  addLog("🚪 Вы вышли из аккаунта");
+  showToast("https://img.icons8.com/fluency/48/exit.png", "Вы вышли из аккаунта");
+});
+
+// === Переключение вкладок (таббар) ===
+const tabs = document.querySelectorAll(".tabbar .tab");
+const screens = document.querySelectorAll(".screen");
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    const targetId = tab.getAttribute("data-target");
+    screens.forEach(screen => screen.classList.remove("active"));
+    document.getElementById(targetId).classList.add("active");
+  });
+});

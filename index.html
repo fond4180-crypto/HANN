@@ -10,30 +10,30 @@
   <!-- Дом -->
   <main id="screen-home" class="screen active">
     <div class="center">
+      <!-- Замок -->
       <div id="lockWrap" class="lock-wrap">
         <div class="lock-body"></div>
         <div class="lock-shackle"></div>
       </div>
       <div id="lockStatus" class="status">Дверь закрыта</div>
-      <div id="messageBox" class="message"></div>
 
       <div class="card">
-        🏢 Мои ЖК:
-        <select id="flatSelect">
-          <option value="Shanyraq, подъезд 1">Shanyraq, подъезд 1</option>
-          <option value="Alatau, подъезд 2">Alatau, подъезд 2</option>
-        </select>
-      </div>
+  <img src="img/house.png" alt="ЖК" class="icon"> Мои ЖК:
+  <select id="flatSelect">
+    <option value="Shanyraq, подъезд 1">Shanyraq, подъезд 1</option>
+    <option value="Alatau, подъезд 2">Alatau, подъезд 2</option>
+  </select>
+</div>
 
-      <div class="card">
-        🅿️ Паркинг:
-        <select id="parkingSelect">
-          <option value="Паркинг Shanyraq">Паркинг Shanyraq</option>
-          <option value="Паркинг Alatau">Паркинг Alatau</option>
-        </select>
-        <button class="btn-parking" id="parkingBtn">Открыть паркинг</button>
-      </div>
-    </div>
+<div class="card">
+  <img src="img/parking.png" alt="Паркинг" class="icon"> Паркинг:
+  <select id="parkingSelect">
+    <option value="Паркинг Shanyraq">Паркинг Shanyraq</option>
+    <option value="Паркинг Alatau">Паркинг Alatau</option>
+  </select>
+  <button class="btn-parking" id="parkingBtn">Открыть паркинг</button>
+</div>
+
 
     <div id="gateBox" class="gate-box">
       <div class="gate left"></div>
@@ -74,17 +74,25 @@
   <!-- Настройки -->
   <main id="screen-settings" class="screen">
     <div class="center">
-      <div class="card">
-        <h3>Семья</h3>
-        <ul id="settingsFamily" class="log-list"></ul>
-        <button class="btn-green" id="showFamilyFormBtn">👪 Добавить семью</button>
-      </div>
+        <div class="card">
+          <h3>
+            <img src="img/family.png" alt="Семья" class="title-icon">
+            Семья
+          </h3>
+          <ul id="settingsFamily" class="log-list"></ul>
+          <button class="btn-green" id="showFamilyFormBtn">Добавить семью</button>
+        </div>
 
-      <div class="card">
-        <h3>Лица</h3>
-        <ul id="settingsFaces" class="log-list"></ul>
-        <button class="btn-green" id="showFaceFormBtn">👤 Добавить лицо</button>
-      </div>
+
+        <div class="card">
+          <h3>
+            <img src="img/face.png" alt="Лица" class="title-icon">
+            Лица
+          </h3>
+          <ul id="settingsFaces" class="log-list"></ul>
+          <button class="btn-green" id="showFaceFormBtn">Добавить лицо</button>
+        </div>
+
 
       <div class="card">
         <h3>Общие</h3>
@@ -138,8 +146,10 @@
         <option value="Shanyraq, подъезд 1">Shanyraq, подъезд 1</option>
         <option value="Alatau, подъезд 2">Alatau, подъезд 2</option>
       </select>
-      <input type="file" id="facePhoto" accept="image/*">
+      <label for="facePhoto" class="file-label">📷 Загрузить фото</label>
+      <input type="file" id="facePhoto" accept="image/*" class="file-input">
       <img id="facePreview" class="preview hidden" alt="Превью">
+
       <div class="row">
         <button class="btn-green" id="saveFaceBtn">Сохранить</button>
         <button class="btn-outline" id="cancelFaceBtn">Отмена</button>
@@ -147,12 +157,27 @@
     </div>
   </div>
 
-  <nav class="tabbar">
-    <button class="tab" data-target="screen-home">🏠 Дом</button>
-    <button class="tab" data-target="screen-camera">📷 Камера</button>
-    <button class="tab" data-target="screen-monitor">📜 Журнал</button>
-    <button class="tab" data-target="screen-settings">⚙️ Настройки</button>
-  </nav>
+<nav class="tabbar">
+  <button class="tab" data-target="screen-home">
+    <img src="img/house.png" alt="Дом" class="tab-icon"> Дом
+  </button>
+  <button class="tab" data-target="screen-camera">
+    <img src="img/camera.png" alt="Камера" class="tab-icon"> Камера
+  </button>
+  <button class="tab" data-target="screen-monitor">
+    <img src="img/log.png" alt="Журнал" class="tab-icon"> Журнал
+  </button>
+  <button class="tab" data-target="screen-settings">
+    <img src="img/settings.png" alt="Настройки" class="tab-icon"> Настройки
+  </button>
+</nav>
+
+
+  <!-- Toast -->
+  <div id="toast" class="toast">
+    <img id="toastIcon" src="" alt="icon">
+    <span id="toastText"></span>
+  </div>
 
   <script src="js/app.js"></script>
 </body>
