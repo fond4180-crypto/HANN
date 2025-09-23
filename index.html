@@ -1,159 +1,138 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <title>Shanyraq ЖК (alpha v12)</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <title>Shanyraq</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+      color: #333;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 20px 0;
+    }
+
+    /* Общий контейнер */
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 20px;
+    }
+
+    /* Замок */
+    .lock {
+      width: 120px;
+      height: 120px;
+      transition: transform 0.6s ease, fill 0.6s ease;
+      cursor: pointer;
+    }
+    .lock.closed { fill: #d32f2f; transform: scale(1); }
+    .lock.open   { fill: #388e3c; transform: rotate(-15deg) scale(1.1); }
+
+    /* Текст */
+    .status-text {
+      font-size: 1.2em;
+      margin-top: 12px;
+      font-weight: bold;
+      transition: color 0.5s ease;
+    }
+    .status-text.closed { color: #d32f2f; }
+    .status-text.open   { color: #388e3c; }
+
+    /* Шлагбаум */
+    .barrier-container {
+      margin-top: 40px;
+    }
+    .barrier {
+      width: 200px;
+      height: 20px;
+      background: #d32f2f;
+      margin: 0 auto;
+      transform-origin: left center;
+      transition: transform 0.6s ease, background 0.6s ease;
+      cursor: pointer;
+    }
+    .barrier.closed { transform: rotate(0deg); background: #d32f2f; }
+    .barrier.open   { transform: rotate(-75deg); background: #388e3c; }
+
+    .barrier-status {
+      font-size: 1.2em;
+      margin-top: 12px;
+      font-weight: bold;
+      transition: color 0.5s ease;
+    }
+    .barrier-status.closed { color: #d32f2f; }
+    .barrier-status.open   { color: #388e3c; }
+  </style>
 </head>
 <body>
-  <!-- Дом -->
-  <main id="screen-home" class="screen active">
-    <div class="center">
-      <div id="lockWrap" class="lock-wrap">
-        <div class="lock-body"></div>
-        <div class="lock-shackle"></div>
-      </div>
-      <div id="lockStatus" class="status">Дверь закрыта</div>
-      <div id="messageBox" class="message"></div>
 
-      <div class="card">
-        🏢 Мои ЖК:
-        <select id="flatSelect">
-          <option value="Shanyraq, подъезд 1">Shanyraq, подъезд 1</option>
-          <option value="Alatau, подъезд 2">Alatau, подъезд 2</option>
-        </select>
-      </div>
+  <h1>Shanyraq</h1>
 
-      <div class="card">
-        🅿️ Паркинг:
-        <select id="parkingSelect">
-          <option value="Паркинг Shanyraq">Паркинг Shanyraq</option>
-          <option value="Паркинг Alatau">Паркинг Alatau</option>
-        </select>
-        <button class="btn-parking" id="parkingBtn">Открыть паркинг</button>
-      </div>
-    </div>
-
-    <div id="gateBox" class="gate-box">
-      <div class="gate left"></div>
-      <div class="gate right"></div>
-    </div>
-  </main>
-
-  <!-- Камера -->
-  <main id="screen-camera" class="screen">
-    <div class="center">
-      <div class="card">
-        <h3>Выберите ЖК для камеры:</h3>
-        <select id="cameraSelect">
-          <option value="Shanyraq">Камера Shanyraq</option>
-          <option value="Alatau">Камера Alatau</option>
-        </select>
-        <video width="100%" height="220" controls>
-          <source src="video/camera.mp4" type="video/mp4">
-        </video>
-      </div>
-    </div>
-  </main>
-
-  <!-- Журнал -->
-  <main id="screen-monitor" class="screen">
-    <div class="center">
-      <div class="card">
-        <h3>Журнал событий</h3>
-        <ul id="logList" class="log-list"></ul>
-      </div>
-      <div class="card">
-        <h3>Мониторинг семьи</h3>
-        <ul id="familyList" class="log-list"></ul>
-      </div>
-    </div>
-  </main>
-
-  <!-- Настройки -->
-  <main id="screen-settings" class="screen">
-    <div class="center">
-      <div class="card">
-        <h3>Семья</h3>
-        <ul id="settingsFamily" class="log-list"></ul>
-        <button class="btn-green" id="showFamilyFormBtn">👪 Добавить семью</button>
-      </div>
-
-      <div class="card">
-        <h3>Лица</h3>
-        <ul id="settingsFaces" class="log-list"></ul>
-        <button class="btn-green" id="showFaceFormBtn">👤 Добавить лицо</button>
-      </div>
-
-      <div class="card">
-        <h3>Общие</h3>
-        <label>Основная квартира:</label>
-        <select id="mainFlatSelect">
-          <option value="Shanyraq, подъезд 1">Shanyraq, подъезд 1</option>
-          <option value="Alatau, подъезд 2">Alatau, подъезд 2</option>
-        </select>
-        <label><input type="checkbox" id="notifToggle" checked> Уведомления о входах</label><br>
-        <label><input type="checkbox" id="callNotifToggle" checked> Получать звонки на телефон</label><br>
-        <label><input type="checkbox" id="dndToggle"> Не беспокоить ночью (23:00–07:00)</label>
-      </div>
-
-      <div class="card">
-        <h3>Аккаунт</h3>
-        <p>Пользователь: <b>@demo_user</b></p>
-        <p>Телефон: +7 (777) 123-45-67</p>
-        <button class="btn-outline" id="logoutBtn">Выйти</button>
-      </div>
-    </div>
-  </main>
-
-  <!-- Модалки -->
-  <div id="familyForm" class="modal hidden">
-    <div class="modal-content">
-      <h3 id="familyFormTitle">Добавить члена семьи</h3>
-      <input type="text" id="familyName" placeholder="Имя">
-      <select id="familyRole">
-        <option value="сын">Сын</option>
-        <option value="дочь">Дочь</option>
-        <option value="жена">Жена</option>
-        <option value="муж">Муж</option>
-        <option value="гость">Гость</option>
-      </select>
-      <select id="familyFlat">
-        <option value="Shanyraq, подъезд 1">Shanyraq, подъезд 1</option>
-        <option value="Alatau, подъезд 2">Alatau, подъезд 2</option>
-      </select>
-      <div class="row">
-        <button class="btn-green" id="saveFamilyBtn">Сохранить</button>
-        <button class="btn-outline" id="cancelFamilyBtn">Отмена</button>
-      </div>
-    </div>
+  <!-- Замок -->
+  <div class="container">
+    <svg id="lockIcon" class="lock closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <path d="M12 2a5 5 0 0 0-5 5v4H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 9V7a3 3 0 1 1 6 0v4H9z"/>
+    </svg>
+    <p id="lockStatus" class="status-text closed">🔒 Дверь закрыта</p>
   </div>
 
-  <div id="faceForm" class="modal hidden">
-    <div class="modal-content">
-      <h3 id="faceFormTitle">Добавить лицо</h3>
-      <input type="text" id="faceName" placeholder="Имя">
-      <select id="faceFlat">
-        <option value="Shanyraq, подъезд 1">Shanyraq, подъезд 1</option>
-        <option value="Alatau, подъезд 2">Alatau, подъезд 2</option>
-      </select>
-      <input type="file" id="facePhoto" accept="image/*">
-      <img id="facePreview" class="preview hidden" alt="Превью">
-      <div class="row">
-        <button class="btn-green" id="saveFaceBtn">Сохранить</button>
-        <button class="btn-outline" id="cancelFaceBtn">Отмена</button>
-      </div>
-    </div>
+  <!-- Шлагбаум -->
+  <div class="container barrier-container">
+    <div id="barrier" class="barrier closed"></div>
+    <p id="barrierStatus" class="barrier-status closed">⛔ Паркинг закрыт</p>
   </div>
 
-  <nav class="tabbar">
-    <button class="tab" data-target="screen-home">🏠 Дом</button>
-    <button class="tab" data-target="screen-camera">📷 Камера</button>
-    <button class="tab" data-target="screen-monitor">📜 Журнал</button>
-    <button class="tab" data-target="screen-settings">⚙️ Настройки</button>
-  </nav>
+  <script>
+    // === ДВЕРЬ ===
+    const lockIcon = document.getElementById("lockIcon");
+    const lockStatus = document.getElementById("lockStatus");
 
-  <script src="js/app.js"></script>
+    lockIcon.addEventListener("click", () => {
+      if (lockIcon.classList.contains("closed")) {
+        lockIcon.classList.remove("closed");
+        lockIcon.classList.add("open");
+        lockStatus.textContent = "🔓 Дверь открыта";
+        lockStatus.classList.remove("closed");
+        lockStatus.classList.add("open");
+
+        setTimeout(() => {
+          lockIcon.classList.remove("open");
+          lockIcon.classList.add("closed");
+          lockStatus.textContent = "🔒 Дверь закрыта";
+          lockStatus.classList.remove("open");
+          lockStatus.classList.add("closed");
+        }, 3000);
+      }
+    });
+
+    // === ПАРКИНГ ===
+    const barrier = document.getElementById("barrier");
+    const barrierStatus = document.getElementById("barrierStatus");
+
+    barrier.addEventListener("click", () => {
+      if (barrier.classList.contains("closed")) {
+        barrier.classList.remove("closed");
+        barrier.classList.add("open");
+        barrierStatus.textContent = "✅ Паркинг открыт";
+        barrierStatus.classList.remove("closed");
+        barrierStatus.classList.add("open");
+
+        setTimeout(() => {
+          barrier.classList.remove("open");
+          barrier.classList.add("closed");
+          barrierStatus.textContent = "⛔ Паркинг закрыт";
+          barrierStatus.classList.remove("open");
+          barrierStatus.classList.add("closed");
+        }, 3000);
+      }
+    });
+  </script>
 </body>
 </html>
